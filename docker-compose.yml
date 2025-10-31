@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  dexcom-nightscout-sync:
+    build: .
+    container_name: dexcom-nightscout-sync
+    restart: unless-stopped
+    environment:
+      # Dexcom Developer API credentials
+      - DEXCOM_CLIENT_ID=${DEXCOM_CLIENT_ID}
+      - DEXCOM_CLIENT_SECRET=${DEXCOM_CLIENT_SECRET}
+      - DEXCOM_REDIRECT_URI=${DEXCOM_REDIRECT_URI:-http://localhost:8080/callback}
+      - DEXCOM_REFRESH_TOKEN=${DEXCOM_REFRESH_TOKEN}
+      - DEXCOM_SANDBOX=${DEXCOM_SANDBOX:-false}
+      
+      # Nightscout configuration
+      - NIGHTSCOUT_URL=${NIGHTSCOUT_URL}
+      - NIGHTSCOUT_API_SECRET=${NIGHTSCOUT_API_SECRET}
+      
+      # Sync settings
+      - SYNC_INTERVAL_MINUTES=${SYNC_INTERVAL_MINUTES:-5}
+      - LOOKBACK_HOURS=${LOOKBACK_HOURS:-24}
+      
+      # Event type toggles
+      - SYNC_GLUCOSE=${SYNC_GLUCOSE:-true}
+      - SYNC_INSULIN=${SYNC_INSULIN:-true}
+      - SYNC_CARBS=${SYNC_CARBS:-true}
+      - SYNC_EXERCISE=${SYNC_EXERCISE:-true}
+      - SYNC_CALIBRATIONS=${SYNC_CALIBRATIONS:-true}
+      - SYNC_HEALTH_EVENTS=${SYNC_HEALTH_EVENTS:-true}
+      - SYNC_NOTES=${SYNC_NOTES:-true}
+      
+      # Special formatting options
+      - INSULIN_AS_NOTE=${INSULIN_AS_NOTE:-false}
+      
+      # Device change tracking
+      - TRACK_TRANSMITTER_CHANGES=${TRACK_TRANSMITTER_CHANGES:-true}
+      - TRACK_SENSOR_CHANGES=${TRACK_SENSOR_CHANGES:-true}
+    
+    # Use environment file
+    env_file:
+      - .env
+    
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
